@@ -1,0 +1,147 @@
+subject: High-school Algebra
+
+# 1. ELO RATING SETTINGS
+elo:
+  # Starting rating of every student for each sub-topic
+  start_learner: 1000
+
+  # Starting question ratings based on difficulty
+  start_item:
+    easy: 850
+    medium: 1000
+    hard: 1150
+
+  # Scale used to calculate the expected probability
+  scale: 400
+
+  # Student rating changes based on the number of answers
+  k_learner:
+    first5: 40
+    until15: 24
+    after: 16
+
+  # Question rating changes based on response count
+  k_item:
+    early: 20
+    mature: 10
+
+  # Allow question ratings to update after every response
+  update_item_ratings: true
+
+  # Score given for each type of answer
+  response_score:
+    correct_normal: 1.0
+    correct_fast: 1.0
+    correct_slow: 0.85
+    wrong: 0.0
+
+
+# 2. BKT MASTERY SETTINGS
+bkt:
+  # Initial probability that a student already knows a topic
+  p_l0: 0.30
+
+  # Probability of learning after an attempt
+  p_t: 0.15
+
+  # Probability of making a mistake despite knowing the answer
+  p_s: 0.10
+
+  # Probability of guessing the correct answer
+  p_g: 0.25
+
+  # Mastery must always stay between 0 and 1
+  mastery_min: 0.0
+  mastery_max: 1.0
+
+  # Topic mastery status thresholds
+  weak_below: 0.50
+  strong_from: 0.80
+
+  # Minimum attempts required before showing a mastery status
+  min_attempts: 3
+
+  # Mastery range considered uncertain
+  uncertain_zone: [0.40, 0.60]
+
+
+# 3. BEHAVIOUR DETECTION SETTINGS
+behaviour:
+  # Response below this minimum time can be a rapid guess
+  rapid_min_sec: 3
+
+  # 15% of expected time is also used for rapid detection
+  rapid_fraction: 0.15
+
+  # Response above 1.5 times expected time is considered slow
+  slow_multiplier: 1.5
+
+  # Correct answer below 60% of expected time is fluent
+  fluent_fraction: 0.60
+
+  # Evidence weight for rapid and normal/slow answers
+  rapid_weight: 0.25
+  normal_weight: 1.0
+
+  # Show a warning if the effort score is below 0.70
+  effort_warning_below: 0.70
+
+  # Warning after 3 rapid answers in a row
+  rapid_streak_limit: 3
+
+  # Pattern guessing signal after choosing the same option 4 times
+  same_option_streak_limit: 4
+
+  # Update expected time after at least 20 responses per question
+  expected_time_update_after: 20
+  expected_time_method: median_correct_non_rapid
+
+  # Maximum stored response time is 5 times expected time
+  response_time_cap_multiplier: 5
+
+  # Flag responses above 5 minutes as distracted
+  distracted_time_sec: 300
+
+
+# 4. QUESTION SELECTION SETTINGS
+selection:
+  # Target probability of answering the next question correctly
+  target_success: 0.70
+
+  # Rating difference used to find the target question
+  target_rating_difference: 147
+
+  # First 6 questions cover all 6 sub-topics
+  screening_total_questions: 6
+  screening_questions_per_topic: 1
+
+  # Give priority to topics with fewer than 3 attempts
+  min_attempts_per_topic: 3
+
+  # Do not select the same topic more than 3 times in a row
+  max_same_topic_in_row: 3
+
+  # Revisit strong topics only when no other topic is eligible
+  strong_mastery_threshold: 0.85
+  strong_min_attempts: 4
+
+  # Question difficulty rating ranges
+  easy_below: 925
+  medium_min: 925
+  medium_max: 1075
+  hard_above: 1075
+
+
+# 5. QUIZ STOPPING SETTINGS
+stopping:
+  # Quiz should have at least 12 questions
+  min_questions: 12
+
+  # Quiz should not exceed 30 questions
+  max_questions: 30
+
+  # Every sub-topic needs at least 3 attempts
+  min_attempts_per_topic: 3
+
+  # Stop when no topic remains in the uncertain mastery range
+  uncertain_zone: [0.40, 0.60]
