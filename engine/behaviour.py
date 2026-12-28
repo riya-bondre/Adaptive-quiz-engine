@@ -2,7 +2,6 @@ from statistics import median
 
 
 def milliseconds_to_seconds(response_time_ms: float) -> float:
-    """Convert the FR-3 response time (milliseconds) to seconds."""
     if response_time_ms < 0:
         raise ValueError("response_time_ms cannot be negative")
     return response_time_ms / 1000.0
@@ -36,7 +35,6 @@ def classify_response(
     current_mastery: float,
     config: dict,
 ) -> dict:
-    """Classify one response and return behaviour, evidence weight and Elo score."""
     if not isinstance(is_correct, bool):
         raise TypeError("is_correct must be True or False")
     if response_time_sec < 0:
@@ -50,8 +48,6 @@ def classify_response(
     if difficulty not in {"easy", "medium", "hard"}:
         raise ValueError("question_difficulty must be easy, medium, or hard")
 
-    # Accept either the full YAML dictionary or just config["behaviour"].
-    # In the user's current YAML, response_score is nested under config["elo"].
     behaviour_config = config.get("behaviour", config)
     if "behaviour" in config:
         score_config = config.get("elo", {}).get("response_score", {})
@@ -70,9 +66,6 @@ def classify_response(
     is_slow = response_time_sec > slow_multiplier * expected_time_sec
     is_normal = not is_rapid and not is_slow
 
-    # FR-3: flag responses over five minutes as distracted and exclude from
-    # response-time statistics. The PRD does not prescribe a separate Elo/BKT
-    # weight for distracted answers, so this flag does not invent one.
     distracted_limit = float(behaviour_config.get("distracted_time_sec", 300))
     is_distracted = response_time_sec > distracted_limit
 
@@ -103,7 +96,6 @@ def classify_response(
     if is_correct and is_slow:
         response_score = float(score_config.get("correct_slow", 0.85))
     elif is_correct:
-        # PRD assigns S=1.0 to correct normal OR fast answers.
         response_score = float(score_config.get("correct_normal", score_config.get("correct_fast", 1.0)))
     else:
         response_score = float(score_config.get("wrong", 0.0))
@@ -147,10 +139,6 @@ def get_updated_expected_time(
     return float(median(eligible_times))
 
 def summarize_session_behaviour(responses: list, config: dict) -> dict:
-    """Calculate effort score and PRD rapid/same-option streak warnings.
-
-    Each response should contain is_rapid and may contain selected_option.
-    """
     total = len(responses)
     rapid_count = sum(bool(item.get("is_rapid", False)) for item in responses)
     effort_score = 1.0 if total == 0 else 1.0 - (rapid_count / total)

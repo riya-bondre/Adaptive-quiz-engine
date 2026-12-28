@@ -1,13 +1,9 @@
-"""Bayesian Knowledge Tracing (BKT) mastery updates using the PRD formulas."""
-
-
 def update_mastery(
     previous_mastery: float,
     is_correct: bool,
     evidence_weight: float,
     config: dict,
 ) -> dict:
-    """Update one sub-topic's mastery; all mastery values stay in [0, 1]."""
     if not 0.0 <= previous_mastery <= 1.0:
         raise ValueError("previous_mastery must be between 0 and 1")
     if not isinstance(is_correct, bool):
@@ -56,7 +52,6 @@ def update_mastery(
 
 
 def get_mastery_status(mastery: float, attempts: int, config: dict) -> str:
-    """Return the PRD mastery status using mastery in 0..1 and attempt count."""
     if not 0.0 <= mastery <= 1.0:
         raise ValueError("mastery must be between 0 and 1")
     if attempts < 0:
@@ -83,5 +78,4 @@ def get_mastery_status(mastery: float, attempts: int, config: dict) -> str:
 
 
 def format_mastery_change(mastery_change: float) -> str:
-    """Format a 0..1 mastery delta as signed percentage points for display only."""
     return f"{mastery_change * 100:+.0f}"

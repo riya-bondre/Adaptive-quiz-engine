@@ -1,4 +1,3 @@
-"""Elo-style dual rating updates for learners and questions."""
 from math import isfinite
 
 def update_ratings(
@@ -10,11 +9,6 @@ def update_ratings(
     question_response_count: int,
     config: dict,
 ) -> dict:
-    """Update learner and item ratings using the PRD's dual Elo equations.
-
-    Counts are the number of responses BEFORE the current response:
-    learner_answer_count=0 means this is the learner's first answer in the topic.
-    """
     if learner_answer_count < 0 or question_response_count < 0:
         raise ValueError("Response counts cannot be negative")
     if not 0.0 <= response_score <= 1.0:
