@@ -56,6 +56,7 @@ bkt:
 
   # Topic mastery status thresholds
   weak_below: 0.50
+  developing_below: 0.80
   strong_from: 0.80
 
   # Minimum attempts required before showing a mastery status
