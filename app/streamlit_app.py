@@ -1,6 +1,15 @@
+import sys
+from pathlib import Path
 import streamlit as st
 import plotly.graph_objects as go
 import pandas as pd
+
+# Ensure repo root is on sys.path so `engine.simulator` imports cleanly
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from engine.simulator import make_student, PRESET_NAMES
 
 st.set_page_config(page_title="Adaptive Quiz Engine", layout="wide")
 
@@ -38,9 +47,10 @@ if "view_report" not in st.session_state:
     st.session_state.view_report = False
 if "session_status" not in st.session_state:
     st.session_state.session_status = "in_progress"  # "completed" or "partial"
+if "last_sim_result" not in st.session_state:
+    st.session_state.last_sim_result = None
 
 # --- Dummy Data (Exact Backend/Engine Keys) ---
-# Matches bkt.py + selector.py outputs (0-1 scale for mastery)
 TOPIC_STATES = {
     "Linear Equations": {"previous_mastery": 0.78, "updated_mastery": 0.85, "mastery_change": 0.07, "attempts": 5, "accuracy": 0.80, "median_time": 18, "rapid_guesses": 0},
     "Inequalities": {"previous_mastery": 0.56, "updated_mastery": 0.62, "mastery_change": 0.06, "attempts": 4, "accuracy": 0.50, "median_time": 26, "rapid_guesses": 0},
@@ -50,7 +60,6 @@ TOPIC_STATES = {
     "Functions and Graphs": {"previous_mastery": 0.20, "updated_mastery": 0.25, "mastery_change": 0.05, "attempts": 1, "accuracy": 0.00, "median_time": 12, "rapid_guesses": 1},
 }
 
-# Matches elo.py history per question
 RATING_HISTORY = [
     {"q": 1, "learner_rating": 1000, "question_rating": 1000},
     {"q": 2, "learner_rating": 1024, "question_rating": 1020},
@@ -61,11 +70,10 @@ RATING_HISTORY = [
     {"q": 7, "learner_rating": 1065, "question_rating": 1085},
 ]
 
-# Matches behaviour.py summarize_session_behaviour() output
 SESSION_BEHAVIOUR = {
     "effort_score": 0.85,
     "effort_reliable": True,
-    "rapid_streak_warning": True,  # Dummy True to preview 3-rapid warning banner
+    "rapid_streak_warning": True,
     "pattern_guessing_warning": False,
 }
 
@@ -85,13 +93,22 @@ with st.sidebar:
     st.header("Quiz Controls")
     sim_mode = st.toggle("Simulation Mode")
     if sim_mode:
-        st.selectbox("Virtual Student Preset", [
-            "Strong in everything",
-            "Weak in Quadratics and Factoring",
-            "Fast guesser",
-            "Slow but accurate",
-        ])
+        selected_preset = st.selectbox("Virtual Student Preset", PRESET_NAMES)
         st.slider("Speed (sec/question)", 0.5, 5.0, 1.5)
+        if st.button("Simulate Answer"):
+            student = make_student(selected_preset)
+            correct, seconds, selected_option = student.answer(
+                NEXT_QUESTION["sub_topic"],
+                NEXT_QUESTION["correct_option"],
+            )
+            st.session_state.last_sim_result = {
+                "preset": selected_preset,
+                "correct": correct,
+                "seconds": seconds,
+                "selected_option": selected_option,
+            }
+            st.session_state.view_report = False
+            st.rerun()
 
     st.divider()
     if st.button("End Quiz Early (Partial Report)"):
@@ -198,6 +215,14 @@ else:
                 st.success(f"Correct! | Time: 14s | Behaviour: Solid\n\n**Explanation:** {NEXT_QUESTION['explanation']}")
             else:
                 st.error(f"Incorrect. Correct answer: {NEXT_QUESTION['correct_option']} | Time: 14s | Behaviour: Struggling\n\n**Explanation:** {NEXT_QUESTION['explanation']}")
+
+        if sim_mode and st.session_state.last_sim_result:
+            res = st.session_state.last_sim_result
+            verdict = "Correct" if res["correct"] else "Incorrect"
+            st.info(
+                f"**Simulated ({res['preset']}):** Selected **{res['selected_option']}** "
+                f"({verdict}) in **{res['seconds']:.1f}s**"
+            )
 
         with st.expander("Why this question?", expanded=True):
             st.write(NEXT_QUESTION["reason"])
