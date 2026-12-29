@@ -116,8 +116,6 @@ def get_updated_expected_time(
     response_history: list,
     config: dict,
 ) -> float:
-    """Update expected time using capped, correct, non-rapid responses."""
-
     if author_expected_time_sec <= 0:
         raise ValueError("author_expected_time_sec must be greater than zero")
 
